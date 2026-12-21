@@ -48,7 +48,7 @@ const DEFAULT_CONFIG: InvoiceConfig = {
   mode: '2',
   paperSize: 'A4',
   orientation: 'portrait',
-  margin: 0,
+  margin: 10,
   border: false,
 }
 
@@ -65,7 +65,7 @@ function registerIpcHandlers(): void {
 
 function createWindow() {
   win = new BrowserWindow({
-    width: 800,
+    width: 900,
     height: 800,
     icon: path.join(process.env.VITE_PUBLIC, 'logo.ico'),
     autoHideMenuBar: true,

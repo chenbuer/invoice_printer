@@ -167,6 +167,21 @@ async function buildMergedPdf(
         });
       }
     }
+
+    // 每页 2 张时，在两格之间画裁剪虚线
+    if (perPage === 2) {
+      page.drawLine({
+        start: cols === 1
+          ? { x: 0, y: paperH / 2 }
+          : { x: paperW / 2, y: 0 },
+        end: cols === 1
+          ? { x: paperW, y: paperH / 2 }
+          : { x: paperW / 2, y: paperH },
+        thickness: 0.1,
+        color: rgb(0.5, 0.5, 0.5),
+        dashArray: [5, 10],
+      });
+    }
   }
 
   return output;
