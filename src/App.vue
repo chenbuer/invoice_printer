@@ -67,7 +67,7 @@ function backToImport(): void {
       </div>
 
       <!-- zoom=75: 默认 75% 缩放；navpanes=0: 隐藏左侧边栏 -->
-      <iframe class="preview-frame" :src="previewUrl + '#zoom=100&navpanes=0'" title="发票预览" />
+      <iframe class="preview-frame" :src="previewUrl + '#zoom=75&navpanes=0'" title="发票预览" />
     </template>
   </main>
 </template>
