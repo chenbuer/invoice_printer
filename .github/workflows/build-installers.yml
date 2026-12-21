@@ -161,11 +161,12 @@ jobs:
 
           echo "✅ 成功获取 Gitee Release ID: $RELEASE_ID"
 
-          # 2. 遍历 artifacts 目录下的安装包并上传
-          for FILE in artifacts/*; do
+          # 2. 仅遍历上传安装包（显示进度条，若连续60秒速度低于10KB/s则自动断开重试）
+          for FILE in artifacts/*.exe; do
             if [ -f "$FILE" ]; then
               echo "正在上传: $FILE"
-              UPLOAD_RESP=$(curl -s -X POST "${API_BASE}/releases/${RELEASE_ID}/attach_files" \
+              UPLOAD_RESP=$(curl --progress-bar --retry 3 --connect-timeout 30 --speed-limit 10240 --speed-time 60 \
+                -X POST "${API_BASE}/releases/${RELEASE_ID}/attach_files" \
                 -F "access_token=${GITEE_TOKEN}" \
                 -F "file=@${FILE}")
               
