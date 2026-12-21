@@ -113,13 +113,11 @@ jobs:
           files: artifacts/*
           generate_release_notes: true
 
-      # ================= 以下为修正后的 Gitee 同步步骤 =================
+            # ================= 替换以下两步即可 =================
 
       - name: Sync Code & Tag to Gitee
         env:
           GITEE_TOKEN: ${{ secrets.GITEE_TOKEN }}
-          GITEE_OWNER: chenbuer
-          GITEE_REPO: invoice_printer
           TARGET_TAG: ${{ github.event.inputs.tag_name || github.ref_name }}
         run: |
           if [ "${{ github.event_name }}" == "workflow_dispatch" ]; then
@@ -127,17 +125,15 @@ jobs:
             git config user.email "github-actions@github.com"
             git tag -f "$TARGET_TAG"
           fi
-          git push -f "https://${GITEE_OWNER}:${GITEE_TOKEN}@https://gitee.com{GITEE_OWNER}/${GITEE_REPO}.git" HEAD:main
-          git push -f "https://${GITEE_OWNER}:${GITEE_TOKEN}@https://gitee.com{GITEE_OWNER}/${GITEE_REPO}.git" "refs/tags/${TARGET_TAG}"
+          git push -f "https://chenbuer:${GITEE_TOKEN}@https://gitee.com" HEAD:main
+          git push -f "https://chenbuer:${GITEE_TOKEN}@https://gitee.com" "refs/tags/${TARGET_TAG}"
 
       - name: Upload Release to Gitee
         env:
           GITEE_TOKEN: ${{ secrets.GITEE_TOKEN }}
-          GITEE_OWNER: chenbuer
-          GITEE_REPO: invoice_printer
           TAG_NAME: ${{ github.event.inputs.tag_name || github.ref_name }}
         run: |
-          API_BASE="https://gitee.com/{GITEE_OWNER}/${GITEE_REPO}"
+          API_BASE="https://gitee.com"
 
           # 1. 创建 Release（若已存在则查询其 ID）
           CREATE_RESP=$(curl -s -X POST "${API_BASE}/releases" \
