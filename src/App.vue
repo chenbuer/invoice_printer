@@ -132,8 +132,8 @@ function backToImport(): void {
 }
 
 .back-btn:hover {
-  border-color: #4f6ef7;
-  color: #4f6ef7;
+  border-color: #d80947;
+  color: #d80947;
 }
 
 .preview-frame {
