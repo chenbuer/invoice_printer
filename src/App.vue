@@ -67,7 +67,7 @@ function backToImport(): void {
       </div>
 
       <!-- zoom=75: 默认 75% 缩放；navpanes=0: 隐藏左侧边栏 -->
-      <iframe class="preview-frame" :src="previewUrl + '#zoom=75&navpanes=0'" title="发票预览" />
+      <iframe class="preview-frame" :src="previewUrl + '#zoom=100&navpanes=0'" title="发票预览" />
     </template>
   </main>
 </template>
@@ -81,7 +81,7 @@ function backToImport(): void {
 }
 
 .app.is-preview {
-  max-width: 1080px;
+  max-width: none;
 }
 
 .title {
@@ -138,7 +138,7 @@ function backToImport(): void {
 
 .preview-frame {
   width: 100%;
-  height: calc(100vh - 140px);
+  height: calc(100vh - 80px);
   border: 1px solid #e5e7eb;
   border-radius: 8px;
   background: #fff;
