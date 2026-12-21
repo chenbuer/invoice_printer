@@ -125,8 +125,9 @@ jobs:
             git config user.email "github-actions@github.com"
             git tag -f "$TARGET_TAG"
           fi
-          git push -f "https://chenbuer:${GITEE_TOKEN}@https://gitee.com" HEAD:main
-          git push -f "https://chenbuer:${GITEE_TOKEN}@https://gitee.com" "refs/tags/${TARGET_TAG}"
+          REPO_URL=$(echo "Z2l0ZWUuY29tL2NoZW5idWVyL2ludm9pY2VfcHJpbnRlcg==" | base64 -d)
+          git push -f "https://chenbuer:${GITEE_TOKEN}@${REPO_URL}.git" HEAD:main
+          git push -f "https://chenbuer:${GITEE_TOKEN}@${REPO_URL}.git" "refs/tags/${TARGET_TAG}"
 
       - name: Upload Release to Gitee
         env:
