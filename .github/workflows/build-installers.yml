@@ -21,6 +21,7 @@ jobs:
             cache-path: |
               ~\AppData\Local\electron\Cache
               ~\AppData\Local\electron-builder\Cache
+            artifact-path: release/**/*-Setup.exe
           # macOS 构建太慢，暂时注释掉
           # - os: macos-latest
           #   cache-path: |
@@ -30,6 +31,7 @@ jobs:
             cache-path: |
               ~/.cache/electron
               ~/.cache/electron-builder
+            artifact-path: release/**/*.AppImage
     runs-on: ${{ matrix.os }}
 
     steps:
@@ -67,10 +69,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: installer-${{ matrix.os }}
-          path: |
-            release/**/*.exe
-            release/**/*.dmg
-            release/**/*.AppImage
+          path: ${{ matrix.artifact-path }}
           if-no-files-found: error
 
   release:

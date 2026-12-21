@@ -6,7 +6,7 @@
 
 
 ## 二、软件获取与安装
-[软件下载界面](https://github.com/chenbuer/invoice-printer/releases/latest)
+[软件下载界面](https://github.com/chenbuer/invoice_printer/releases/latest)
 
 
 ## 三、使用方法
