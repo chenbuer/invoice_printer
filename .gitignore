@@ -25,3 +25,6 @@ dist-ssr
 
 # electron自动生成的文件夹
 dist-electron
+
+# electron-builder 打包输出目录
+release
