@@ -16,10 +16,11 @@ jobs:
             cache-path: |
               ~\AppData\Local\electron\Cache
               ~\AppData\Local\electron-builder\Cache
-          - os: macos-latest
-            cache-path: |
-              ~/Library/Caches/electron
-              ~/Library/Caches/electron-builder
+          # macOS 构建太慢，暂时注释掉
+          # - os: macos-latest
+          #   cache-path: |
+          #     ~/Library/Caches/electron
+          #     ~/Library/Caches/electron-builder
           - os: ubuntu-latest
             cache-path: |
               ~/.cache/electron

@@ -3,7 +3,7 @@
   "$schema": "https://raw.githubusercontent.com/electron-userland/electron-builder/master/packages/app-builder-lib/scheme.json",
   "appId": "com.chenbuer.invoice-printer",
   "asar": true,
-  "productName": "invoice-printer",
+  "productName": "发票打印助手",
   "directories": {
     "output": "release/${version}"
   },
