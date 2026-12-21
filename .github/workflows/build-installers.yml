@@ -27,11 +27,11 @@ jobs:
           #   cache-path: |
           #     ~/Library/Caches/electron
           #     ~/Library/Caches/electron-builder
-          - os: ubuntu-latest
-            cache-path: |
-              ~/.cache/electron
-              ~/.cache/electron-builder
-            artifact-path: release/**/*.AppImage
+          # - os: ubuntu-latest
+          #   cache-path: |
+          #     ~/.cache/electron
+          #     ~/.cache/electron-builder
+          #   artifact-path: release/**/*.AppImage
     runs-on: ${{ matrix.os }}
 
     steps:
