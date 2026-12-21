@@ -165,7 +165,7 @@ jobs:
           for FILE in artifacts/*.exe; do
             if [ -f "$FILE" ]; then
               echo "正在上传: $FILE"
-              UPLOAD_RESP=$(curl --progress-bar --retry 3 --connect-timeout 30 --speed-limit 10240 --speed-time 60 \
+              UPLOAD_RESP=$(curl --progress-bar --retry 3 --retry-all-errors --connect-timeout 30 --speed-limit 10240 --speed-time 60 \
                 -X POST "${API_BASE}/releases/${RELEASE_ID}/attach_files" \
                 -F "access_token=${GITEE_TOKEN}" \
                 -F "file=@${FILE}")
