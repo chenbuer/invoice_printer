@@ -37,7 +37,6 @@ interface Window {
     processInvoices(
       inputPaths: string[],
       config?: Partial<InvoiceConfigDto>,
-    ): Promise<{ outputPath: string; base64: string }>
-    revealInFolder(filePath: string): Promise<void>
+    ): Promise<{ base64: string }>
   }
 }

@@ -19,12 +19,11 @@ const PAPER_SIZES: Record<InvoiceConfig["paperSize"], [number, number]> = {
 // mm 转 PDF points
 const mmToPt = (mm: number) => mm * 72 / 25.4;
 
-export async function processInvoices(
+// 合并 / 排版，返回构建好的 PDFDocument（不写盘）
+async function buildMergedPdf(
   inputPaths: string[],
-  outputPath: string,
   config: InvoiceConfig,
-): Promise<void> {
-
+): Promise<PDFDocument> {
   if (inputPaths.length === 0) {
     throw new Error("请至少选择一个 PDF 文件");
   }
@@ -60,8 +59,7 @@ export async function processInvoices(
       }
     }
 
-    await writeFile(outputPath, await output.save());
-    return;
+    return output;
   }
 
   // 模式 2 / 4：N-up 拼版
@@ -171,5 +169,24 @@ export async function processInvoices(
     }
   }
 
+  return output;
+}
+
+// 合并 / 排版并保存到磁盘
+export async function processInvoices(
+  inputPaths: string[],
+  outputPath: string,
+  config: InvoiceConfig,
+): Promise<void> {
+  const output = await buildMergedPdf(inputPaths, config);
   await writeFile(outputPath, await output.save());
+}
+
+// 合并 / 排版，返回 PDF 字节（不写盘，供预览）
+export async function mergeInvoicesToBytes(
+  inputPaths: string[],
+  config: InvoiceConfig,
+): Promise<Uint8Array> {
+  const output = await buildMergedPdf(inputPaths, config);
+  return output.save();
 }

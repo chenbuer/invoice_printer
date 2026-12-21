@@ -26,12 +26,8 @@ contextBridge.exposeInMainWorld('api', {
   getPathForFile(file: File): string {
     return webUtils.getPathForFile(file)
   },
-  // 合并发票：返回输出路径与 PDF 内容（base64，供预览）
+  // 合并发票：返回 PDF 内容（base64，供预览，不写盘）
   processInvoices(inputPaths: string[], config?: unknown) {
     return ipcRenderer.invoke('invoices:process', inputPaths, config)
-  },
-  // 在系统资源管理器中定位输出文件
-  revealInFolder(filePath: string) {
-    return ipcRenderer.invoke('invoices:reveal', filePath)
   },
 })

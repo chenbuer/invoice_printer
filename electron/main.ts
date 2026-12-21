@@ -1,8 +1,7 @@
-import { app, BrowserWindow, Menu, ipcMain, shell } from 'electron'
+import { app, BrowserWindow, Menu, ipcMain } from 'electron'
 import { fileURLToPath } from 'node:url'
 import path from 'node:path'
-import { readFile } from 'node:fs/promises'
-import { processInvoices } from './InvoiceProcesser'
+import { mergeInvoicesToBytes } from './InvoiceProcesser'
 import type { InvoiceConfig } from './InvoiceProcesser'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
@@ -58,22 +57,10 @@ function registerIpcHandlers(): void {
     'invoices:process',
     async (_event, inputPaths: string[], config?: Partial<InvoiceConfig>) => {
       const merged: InvoiceConfig = { ...DEFAULT_CONFIG, ...config }
-      const downloads = app.getPath('downloads')
-      const stamp = new Date().toISOString().replace(/[:.]/g, '-')
-      const outputPath = path.join(downloads, `发票合并_${stamp}.pdf`)
-      await processInvoices(inputPaths, outputPath, merged)
-      const bytes = await readFile(outputPath)
-      return {
-        outputPath,
-        config: merged,
-        base64: bytes.toString('base64'),
-      }
+      const bytes = await mergeInvoicesToBytes(inputPaths, merged)
+      return { base64: Buffer.from(bytes).toString('base64') }
     },
   )
-
-  ipcMain.handle('invoices:reveal', (_event, filePath: string) => {
-    shell.showItemInFolder(filePath)
-  })
 }
 
 function createWindow() {

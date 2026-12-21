@@ -8,7 +8,6 @@ const view = ref<View>('import')
 const processing = ref(false)
 const error = ref('')
 const previewUrl = ref('')
-const outputPath = ref('')
 
 function base64ToBlobUrl(base64: string): string {
   const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0))
@@ -32,7 +31,6 @@ async function onFilesChange(files: File[]): Promise<void> {
 
     const res = await window.api.processInvoices(paths)
     previewUrl.value = base64ToBlobUrl(res.base64)
-    outputPath.value = res.outputPath
     view.value = 'preview'
   } catch (err) {
     error.value = err instanceof Error ? err.message : String(err)
@@ -46,15 +44,8 @@ function backToImport(): void {
     URL.revokeObjectURL(previewUrl.value)
     previewUrl.value = ''
   }
-  outputPath.value = ''
   error.value = ''
   view.value = 'import'
-}
-
-function revealOutput(): void {
-  if (outputPath.value) {
-    window.api.revealInFolder(outputPath.value)
-  }
 }
 </script>
 
@@ -73,8 +64,6 @@ function revealOutput(): void {
     <template v-else>
       <div class="preview-head">
         <button class="back-btn" type="button" @click="backToImport">← 返回重新导入</button>
-        <span class="output-path" :title="outputPath">{{ outputPath }}</span>
-        <button class="reveal-btn" type="button" @click="revealOutput">打开所在文件夹</button>
       </div>
 
       <!-- zoom=75: 默认 75% 缩放；navpanes=0: 隐藏左侧边栏 -->
@@ -131,8 +120,7 @@ function revealOutput(): void {
   margin-bottom: 12px;
 }
 
-.back-btn,
-.reveal-btn {
+.back-btn {
   padding: 6px 12px;
   font-size: 13px;
   border: 1px solid #d0d5dd;
@@ -143,20 +131,9 @@ function revealOutput(): void {
   white-space: nowrap;
 }
 
-.back-btn:hover,
-.reveal-btn:hover {
+.back-btn:hover {
   border-color: #4f6ef7;
   color: #4f6ef7;
-}
-
-.output-path {
-  flex: 1;
-  min-width: 0;
-  font-size: 12px;
-  color: #6b7280;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .preview-frame {
