@@ -1,6 +1,6 @@
 
 import { PDFDocument, rgb } from "pdf-lib";
-import { readFile, writeFile } from "node:fs/promises";
+import { readFile } from "node:fs/promises";
 import { InvoiceDto } from "../dto/InvoiceDto";
 import { PAPER_SIZES } from "../config/config";
 import { mmToPt } from "../tools/tools";
@@ -172,16 +172,6 @@ async function buildMergedPdf(
   }
 
   return output;
-}
-
-// 合并 / 排版并保存到磁盘
-export async function processInvoices(
-  inputPaths: string[],
-  outputPath: string,
-  config: InvoiceDto,
-): Promise<void> {
-  const output = await buildMergedPdf(inputPaths, config);
-  await writeFile(outputPath, await output.save());
 }
 
 // 合并 / 排版，返回 PDF 字节（不写盘，供预览）
