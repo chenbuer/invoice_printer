@@ -1,34 +1,21 @@
 
 import { PDFDocument, rgb } from "pdf-lib";
 import { readFile, writeFile } from "node:fs/promises";
-
-export interface InvoiceConfig {
-  mode: "1" | "2" | "4";
-  paperSize: "A4" | "A3" | "Letter";
-  orientation: "portrait" | "landscape";
-  margin: number; // mm
-  border: boolean;
-}
-
-const PAPER_SIZES: Record<InvoiceConfig["paperSize"], [number, number]> = {
-  A4: [595.28, 841.89],
-  A3: [841.89, 1190.55],
-  Letter: [612, 792],
-};
-
-// mm 转 PDF points
-const mmToPt = (mm: number) => mm * 72 / 25.4;
+import { InvoiceDto } from "../dto/InvoiceDto";
+import { PAPER_SIZES } from "../config/config";
+import { mmToPt } from "../tools/tools";
 
 // 合并 / 排版，返回构建好的 PDFDocument（不写盘）
 async function buildMergedPdf(
   inputPaths: string[],
-  config: InvoiceConfig,
+  config: InvoiceDto,
 ): Promise<PDFDocument> {
+
   if (inputPaths.length === 0) {
     throw new Error("请至少选择一个 PDF 文件");
   }
 
-  if (!["1", "2", "4"].includes(config.mode)) {
+  if (![1,2,4].includes(config.mode)) {
     throw new Error("不支持的排版模式");
   }
 
@@ -47,7 +34,7 @@ async function buildMergedPdf(
   );
 
   // 模式 1：直接合并，保留原始页面尺寸
-  if (config.mode === "1") {
+  if (config.mode === 1) {
     for (const source of sources) {
       const pages = await output.copyPages(
         source,
@@ -63,7 +50,7 @@ async function buildMergedPdf(
   }
 
   // 模式 2 / 4：N-up 拼版
-  const perPage = Number(config.mode);
+  const perPage = config.mode;
 
   let [paperW, paperH] = PAPER_SIZES[config.paperSize];
 
@@ -191,7 +178,7 @@ async function buildMergedPdf(
 export async function processInvoices(
   inputPaths: string[],
   outputPath: string,
-  config: InvoiceConfig,
+  config: InvoiceDto,
 ): Promise<void> {
   const output = await buildMergedPdf(inputPaths, config);
   await writeFile(outputPath, await output.save());
@@ -200,7 +187,7 @@ export async function processInvoices(
 // 合并 / 排版，返回 PDF 字节（不写盘，供预览）
 export async function mergeInvoicesToBytes(
   inputPaths: string[],
-  config: InvoiceConfig,
+  config: InvoiceDto,
 ): Promise<Uint8Array> {
   const output = await buildMergedPdf(inputPaths, config);
   return output.save();

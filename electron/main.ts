@@ -1,8 +1,8 @@
 import { app, BrowserWindow, Menu, ipcMain } from 'electron'
 import { fileURLToPath } from 'node:url'
 import path from 'node:path'
-import { mergeInvoicesToBytes } from './InvoiceProcesser'
-import type { InvoiceConfig } from './InvoiceProcesser'
+import { mergeInvoicesToBytes } from './service/InvoiceProcessor'
+import type { InvoiceDto } from './dto/InvoiceDto'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 
@@ -44,8 +44,8 @@ function onF12(_event: Electron.Event, input: Electron.Input): void {
   }
 }
 
-const DEFAULT_CONFIG: InvoiceConfig = {
-  mode: '2',
+const DEFAULT_CONFIG: InvoiceDto = {
+  mode: 2,
   paperSize: 'A4',
   orientation: 'portrait',
   margin: 10,
@@ -55,8 +55,8 @@ const DEFAULT_CONFIG: InvoiceConfig = {
 function registerIpcHandlers(): void {
   ipcMain.handle(
     'invoices:process',
-    async (_event, inputPaths: string[], config?: Partial<InvoiceConfig>) => {
-      const merged: InvoiceConfig = { ...DEFAULT_CONFIG, ...config }
+    async (_event, inputPaths: string[], config?: Partial<InvoiceDto>) => {
+      const merged: InvoiceDto = { ...DEFAULT_CONFIG, ...config }
       const bytes = await mergeInvoicesToBytes(inputPaths, merged)
       return { base64: Buffer.from(bytes).toString('base64') }
     },
