@@ -44,8 +44,8 @@ function onF12(_event: Electron.Event, input: Electron.Input): void {
 }
 
 const DEFAULT_CONFIG: InvoiceDto = {
-  mode: 2,
-  paperSize: 'A4',
+  perPage: 2,
+  paperType: 'A4',
   orientation: 'portrait',
   margin: 10,
   border: false,

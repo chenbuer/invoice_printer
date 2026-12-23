@@ -15,7 +15,7 @@ async function buildMergedPdf(
     throw new Error("请至少选择一个 PDF 文件");
   }
 
-  if (![1,2,4].includes(config.mode)) {
+  if (![1,2,4].includes(config.perPage)) {
     throw new Error("不支持的排版模式");
   }
 
@@ -34,7 +34,7 @@ async function buildMergedPdf(
   );
 
   // 模式 1：直接合并，保留原始页面尺寸
-  if (config.mode === 1) {
+  if (config.perPage === 1) {
     for (const source of sources) {
       const pages = await output.copyPages(
         source,
@@ -50,9 +50,9 @@ async function buildMergedPdf(
   }
 
   // 模式 2 / 4：N-up 拼版
-  const perPage = config.mode;
+  const perPage = config.perPage;
 
-  let [paperW, paperH] = PAPER_SIZES[config.paperSize];
+  let [paperW, paperH] = PAPER_SIZES[config.paperType];
 
   if (config.orientation === "landscape") {
     [paperW, paperH] = [paperH, paperW];

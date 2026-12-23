@@ -1,24 +1,37 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 
-const ACCEPTED_EXTENSIONS = ['pdf']
-const MAX_SIZE = 20 * 1024 * 1024 // 单个文件上限 20MB
+/**
+ * 文件拖放 / 选择组件
+ * 负责：校验用户拖入或选择的 PDF 文件，通过 `change` 事件把合法文件交给父组件处理。
+ * 只做“收集 + 校验”，不关心文件拿去干什么。
+ */
 
+// 支持的文件扩展名（仅 PDF）
+const ACCEPTED_EXTENSIONS = ['pdf']
+// 单个文件大小上限
+const MAX_SIZE = 20 * 1024 * 1024 // 20MB
+
+// 向父组件暴露的事件
 const emit = defineEmits<{
   (e: 'change', files: File[]): void
 }>()
 
-const isDragging = ref(false)
-const error = ref('')
-const fileInput = ref<HTMLInputElement>()
+// —— 组件内部状态 ——
+const isDragging = ref(false) // 是否有文件正悬停在拖放区上方
+const error = ref('') // 校验失败时的提示文案
+const fileInput = ref<HTMLInputElement>() // 隐藏的原生文件输入框引用
 
+// <input type="file"> 的 accept 属性，形如 ".pdf,"；结尾逗号是兼容旧浏览器的常见写法
 const accept = ACCEPTED_EXTENSIONS.map((ext) => `.${ext},`).join('')
 
+// 从文件名取扩展名（统一转小写），如 "a.PDF" -> "pdf"
 function extOf(name: string): string {
   const i = name.lastIndexOf('.')
   return i === -1 ? '' : name.slice(i + 1).toLowerCase()
 }
 
+// 校验一批文件：不合法的记入 rejected（只提示），合法的收集进 next 后一次性发出
 function pushFiles(list: FileList | File[]): void {
   const incoming = Array.from(list)
   const rejected: string[] = []
@@ -43,6 +56,7 @@ function pushFiles(list: FileList | File[]): void {
   }
 }
 
+// 点击拖放区时，程序化触发隐藏的 <input type="file">
 function openFilePicker(): void {
   fileInput.value?.click()
 }
@@ -52,6 +66,7 @@ function onFileSelect(e: Event): void {
   if (input.files && input.files.length > 0) {
     pushFiles(input.files)
   }
+  // 清空 input.value：否则下次选择同一个文件不会触发 change 事件
   input.value = ''
 }
 
@@ -63,15 +78,18 @@ function onDrop(e: DragEvent): void {
 }
 
 function onDragOver(e: DragEvent): void {
+  // 必须 preventDefault，才能让该元素成为合法的 drop 目标（否则浏览器默认不触发 drop）
   e.preventDefault()
   if (e.dataTransfer) {
+    // 让鼠标显示“复制”光标，提示这里是可放置区域
     e.dataTransfer.dropEffect = 'copy'
   }
   isDragging.value = true
 }
 
 function onDragLeave(e: DragEvent): void {
-  // 仅当指针真正离开区域时取消高亮，避免经过子元素时闪烁
+  // 只在指针真正离开整个区域时才取消高亮；
+  // 指针经过内部子元素也会触发 dragleave，用 relatedTarget 判断目标是否还在区域内，避免高亮闪烁
   const target = e.currentTarget as HTMLElement
   const related = e.relatedTarget as Node | null
   if (!related || !target.contains(related)) {
@@ -82,7 +100,7 @@ function onDragLeave(e: DragEvent): void {
 
 <template>
   <div class="file-drop">
-    <!-- 拖放 / 选择区域 -->
+    <!-- 拖放 / 选择区域：点击或拖拽都走这里 -->
     <div
       class="drop-zone"
       :class="{ 'is-dragging': isDragging }"
@@ -95,6 +113,7 @@ function onDragLeave(e: DragEvent): void {
       @dragenter.prevent="isDragging = true"
       @dragleave.prevent="onDragLeave"
     >
+      <!-- 隐藏的原生文件输入框，由 openFilePicker 触发 -->
       <input
         ref="fileInput"
         type="file"
@@ -104,6 +123,7 @@ function onDragLeave(e: DragEvent): void {
         @change="onFileSelect"
       />
 
+      <!-- 区域中间的内容：图标 + 提示文案 -->
       <div class="drop-inner">
         <svg
           class="upload-icon"
@@ -127,17 +147,19 @@ function onDragLeave(e: DragEvent): void {
       </div>
     </div>
 
-    <!-- 错误提示 -->
+    <!-- 校验失败时的错误提示 -->
     <p v-if="error" class="error" role="alert">{{ error }}</p>
   </div>
 </template>
 
 <style scoped>
+/* 组件根容器 */
 .file-drop {
   width: 100%;
   font-size: 14px;
 }
 
+/* 拖放 / 选择区域 */
 .drop-zone {
   display: flex;
   align-items: center;
@@ -158,12 +180,14 @@ function onDragLeave(e: DragEvent): void {
   outline: none;
 }
 
+/* 有文件悬停时的高亮态 */
 .drop-zone.is-dragging {
   border-color: var(--accent, #4f6ef7);
   background: var(--drop-active-bg, #eef2ff);
   transform: scale(1.01);
 }
 
+/* 区域中间内容（图标 + 文案） */
 .drop-inner {
   display: flex;
   flex-direction: column;
@@ -193,10 +217,12 @@ function onDragLeave(e: DragEvent): void {
   color: var(--text-muted, #6b7280);
 }
 
+/* 隐藏原生文件输入框（用点击拖放区来触发它） */
 .hidden-input {
   display: none;
 }
 
+/* 校验失败的错误提示 */
 .error {
   margin: 12px 0 0;
   padding: 10px 12px;
